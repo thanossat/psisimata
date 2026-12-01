@@ -29,8 +29,9 @@ h1{font-family:"Noto Serif",serif;font-weight:600;font-size:21px;margin:0}
 .nav button{border:0;background:transparent;width:40px;height:36px;border-radius:9px;font-size:18px;cursor:pointer}
 .nav button:hover{background:#f1e7db}
 .nav strong{font-weight:600}
-.tabs{display:grid;grid-template-columns:repeat(4,1fr) 46px;gap:6px;margin-top:10px}
-.tabs button{border:1px solid var(--line);background:var(--card);padding:8px 4px;border-radius:10px;cursor:pointer;font-weight:500;font-size:13.5px}
+.tabs{display:flex;gap:5px;margin-top:10px}
+.tabs button{flex:1 1 auto;border:1px solid var(--line);background:var(--card);padding:8px 5px;border-radius:10px;cursor:pointer;font-weight:500;font-size:12.5px;white-space:nowrap}
+.tabs button[data-tab=settings]{flex:0 0 36px}
 .tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
@@ -127,6 +128,16 @@ ol.steps li{margin:4px 0}
 .kres .row .total{font-size:15.5px}
 .cmp{display:grid;grid-template-columns:auto 1fr auto;gap:6px 10px;align-items:center;margin-top:10px;font-size:13px;font-variant-numeric:tabular-nums}
 .cmp .bar{grid-column:auto}
+.abs{display:flex;flex-direction:column;gap:4px;background:var(--card);border:1px solid var(--line);border-left-width:4px;border-radius:var(--radius);padding:10px 12px;cursor:pointer;text-align:left;width:100%}
+.abs .top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.abs .d{font-weight:600}
+.abs .st{font-size:13px;font-weight:600}
+.abs .st.ok{color:#2f6b4a}.abs .st.no{color:#a3291b}
+.abs .calc{color:var(--muted);font-size:13px}
+.sec{font-family:"Noto Serif",serif;font-size:16px;font-weight:600;margin:16px 0 8px}
+.mk{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px 12px 12px;margin-top:14px}
+.mk h3{font-family:"Noto Serif",serif;font-size:16px;font-weight:600;margin:10px 0 0}
+.dateclr{display:flex;gap:8px}.dateclr .in{flex:1}
 .big{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}
 /* PDF μήνα (A4, 190 mm ωφέλιμο πλάτος) */
 .rep{width:718px;background:#fff;color:#2b2420;font-family:"Noto Sans",system-ui,sans-serif;font-size:11px;line-height:1.35;padding:2px}
@@ -169,6 +180,7 @@ ol.steps li{margin:4px 0}
       <button data-tab="list">Λίστα</button>
       <button data-tab="month">Μήνας</button>
       <button data-tab="year">Έτος</button>
+      <button data-tab="absences">Απουσίες</button>
       <button data-tab="kiln">Καμίνι</button>
       <button data-tab="settings" title="Ρυθμίσεις" aria-label="Ρυθμίσεις">⚙</button>
     </div>
@@ -220,6 +232,31 @@ ol.steps li{margin:4px 0}
     </div>
   </div>
 </div>
+<div class="overlay" id="ovA">
+  <div class="sheet" role="dialog" aria-modal="true">
+    <h2 id="aTitle">Νέα απουσία</h2>
+    <label class="f">Καλλιτέχνης</label>
+    <div class="artists" id="aArtists" style="grid-template-columns:repeat(3,1fr)"></div>
+    <label class="f" for="aD">Ημερομηνία απουσίας</label>
+    <input class="in" id="aD" type="date">
+    <label class="f" for="aN">Σημείωση (προαιρετικά)</label>
+    <input class="in" id="aN" placeholder="π.χ. ασθένεια, ταξίδι">
+    <div class="mk">
+      <h3>Αναπλήρωση</h3>
+      <label class="f" for="aMD">Ημερομηνία αναπλήρωσης</label>
+      <div class="dateclr"><input class="in" id="aMD" type="date"><button class="btn" type="button" id="aMClr">Καθαρισμός</button></div>
+      <label class="f" for="aMN">Σημείωση αναπλήρωσης (προαιρετικά)</label>
+      <input class="in" id="aMN" placeholder="π.χ. Σάββατο πρωί, αντί για την Τρίτη">
+      <p class="note">Αφήστε κενή την ημερομηνία όσο η αναπλήρωση εκκρεμεί.</p>
+    </div>
+    <div class="err" id="aErr"></div>
+    <div class="btns">
+      <button class="btn primary" id="aSave" type="button">Αποθήκευση</button>
+      <button class="btn" id="aCancel" type="button">Ακύρωση</button>
+      <button class="btn danger" id="aDel" type="button" hidden>Διαγραφή</button>
+    </div>
+  </div>
+</div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -234,6 +271,7 @@ const PEOPLE=['thanos','iliana','dimitris'];
 const MONTHS=['Ιανουάριος','Φεβρουάριος','Μάρτιος','Απρίλιος','Μάιος','Ιούνιος','Ιούλιος','Αύγουστος','Σεπτέμβριος','Οκτώβριος','Νοέμβριος','Δεκέμβριος'];
 const MSHORT=['Ιαν','Φεβ','Μάρ','Απρ','Μάι','Ιούν','Ιούλ','Αύγ','Σεπ','Οκτ','Νοέ','Δεκ'];
 const CFG_KEY='psisimata.cfg';
+const ABS_PATH='data/absences.json';
 /* Καμίνι: προεπιλογές (Κ. Μπόνης ~12 kW, εκτίμηση από φωτογραφίες) */
 const KILN_DEF={kw:12,price:0.25,hours:9,duty:55,load:30,kwh:0,sides:12,diam:55,depth:75};
 const KILN_PRESETS=[
@@ -276,7 +314,7 @@ function saveCfg(){try{localStorage.setItem(CFG_KEY,JSON.stringify(state.cfg))}c
 const now=today();
 const state={
   cfg:loadCfg(),rate:5,months:[],cache:{},loaded:false,kiln:{...KILN_DEF},
-  month:monthOf(now),year:now.slice(0,4),tab:'list',
+  month:monthOf(now),year:now.slice(0,4),tab:'list',absences:null,aForm:null,
   loading:false,error:null,form:null,edit:null,busy:false,localPhotos:{},blobPhotos:{}
 };
 const canWrite=()=>!!state.cfg.token;
@@ -328,10 +366,15 @@ async function ensureView(){
     if(!state.loaded)await loadIndex();
     if(state.tab==='list'||state.tab==='month'||state.tab==='kiln')await loadMonth(state.month);
     if(state.tab==='year'||state.tab==='month')await Promise.all(state.months.map(m=>loadMonth(m)));
+    if(state.tab==='absences')await loadAbsences();
   }catch(e){state.error=e.message||String(e)}
   state.loading=false;render();
 }
-async function refreshAll(){state.loaded=false;state.cache={};state.blobPhotos={};await ensureView();toast('Τα δεδομένα ανανεώθηκαν')}
+async function loadAbsences(force){
+  if(state.absences&&!force)return state.absences;
+  const d=await readJSON(ABS_PATH);state.absences=d&&Array.isArray(d.entries)?d.entries:[];return state.absences;
+}
+async function refreshAll(){state.loaded=false;state.cache={};state.absences=null;state.blobPhotos={};await ensureView();toast('Τα δεδομένα ανανεώθηκαν')}
 
 /* ---------- Υπολογισμοί ---------- */
 const isPaid=(e,p)=>e.paid===true||!!(e.paid&&e.paid[p]);
@@ -406,11 +449,12 @@ function render(){
   $('nav').style.display=state.tab==='settings'?'none':'flex';
   $('navLbl').textContent=state.tab==='year'?'Έτος '+state.year:monthLabel(state.month);
   $('addBtn').hidden=ro||state.tab==='settings'||state.tab==='kiln';
+  $('addBtn').textContent=state.tab==='absences'?'+ Νέα απουσία':'+ Νέα καταχώριση';
   const m=$('main');
   if(state.tab==='settings')return renderSettings(m);
   if(state.loading){m.innerHTML='<div class="loading">Φόρτωση…</div>';return}
   if(state.error){m.innerHTML=`<div class="errbox"><b>Σφάλμα:</b> ${esc(state.error)}<div class="btns"><button class="btn" id="retryBtn">Επανάληψη</button></div></div>`;$('retryBtn').onclick=()=>ensureView();return}
-  if(state.tab==='list')renderList(m);else if(state.tab==='month')renderMonth(m);else if(state.tab==='kiln')renderKiln(m);else renderYear(m);
+  if(state.tab==='list')renderList(m);else if(state.tab==='month')renderMonth(m);else if(state.tab==='kiln')renderKiln(m);else if(state.tab==='absences')renderAbsences(m);else renderYear(m);
 }
 function kpiHtml(S){return `<div class="kpis"><div class="kpi"><small>Αντικείμενα</small><b>${S.n}</b></div><div class="kpi"><small>Συνολικό βάρος</small><b>${kg(S.g)}</b></div><div class="kpi"><small>Κόστος</small><b>${eur(S.grand)}</b></div></div>`}
 
@@ -774,6 +818,74 @@ async function onDelete(){
   }catch(e){setBusy(false);$('fErr').textContent='Σφάλμα: '+e.message}
 }
 
+/* ---------- Απουσίες ---------- */
+const fmtD=d=>new Date(d+'T12:00').toLocaleDateString('el-GR',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+const absSort=es=>es.slice().sort((a,b)=>PEOPLE.indexOf(a.artist)-PEOPLE.indexOf(b.artist)||a.date.localeCompare(b.date));
+function absItem(e){
+  const a=ARTISTS[e.artist]||ARTISTS.shared;const done=!!e.makeup_date;
+  return `<div class="abs" role="button" tabindex="0" data-aid="${esc(e.id)}" style="border-left-color:${a.color}">
+    <div class="top"><span class="d">${fmtD(e.date)}</span><span class="chip" style="background:${a.color}">${a.name}</span></div>
+    ${e.note?`<span class="calc">${esc(e.note)}</span>`:''}
+    <span class="st ${done?'ok':'no'}">${done?`✓ Αναπλήρωση: ${fmtD(e.makeup_date)}`:'✗ Εκκρεμεί αναπλήρωση'}</span>
+    ${done&&e.makeup_note?`<span class="calc">${esc(e.makeup_note)}</span>`:''}
+  </div>`;
+}
+function renderAbsences(m){
+  const all=state.absences||[];const y=state.month.slice(0,4);
+  const inMonth=absSort(all.filter(e=>monthOf(e.date)===state.month));
+  const pending=absSort(all.filter(e=>!e.makeup_date&&monthOf(e.date)!==state.month));
+  const yr=all.filter(e=>e.date.startsWith(y+'-'));
+  const banner=canWrite()?'':`<div class="info">Λειτουργία προβολής. Για καταχώριση απουσιών, ορίστε το GitHub token στις <a href="#" id="toSet">Ρυθμίσεις</a>.</div>`;
+  m.innerHTML=banner+`<div class="card"><h2>Σύνοψη ${y}</h2>
+    ${PEOPLE.map(p=>{const a=ARTISTS[p];const g=yr.filter(e=>e.artist===p);const done=g.filter(e=>e.makeup_date).length;
+      return `<div class="row"><span class="name" style="color:${a.color}">${a.name}</span><span class="total">${g.length} ${g.length===1?'απουσία':'απουσίες'}</span>
+      <span class="detail">Αναπληρώθηκαν: ${done} · Εκκρεμούν: ${g.length-done?`<span class="owed">${g.length-done}</span>`:'<span class="clear">0</span>'}</span></div>`}).join('')}
+  </div>
+  ${pending.length?`<div class="sec">Εκκρεμείς αναπληρώσεις άλλων μηνών (${pending.length})</div><div class="list">${pending.map(absItem).join('')}</div>`:''}
+  <div class="sec">Απουσίες ${monthLabel(state.month)}</div>
+  ${inMonth.length?`<div class="list">${inMonth.map(absItem).join('')}</div>`:`<div class="empty" style="margin-top:0">Δεν υπάρχουν απουσίες για ${monthLabel(state.month)}.${canWrite()?'<br>Πατήστε «+ Νέα απουσία».':''}</div>`}`;
+  m.querySelectorAll('.abs').forEach(b=>b.onclick=()=>{if(canWrite())openAbs(b.dataset.aid)});
+  if($('toSet'))$('toSet').onclick=e=>{e.preventDefault();setTab('settings')};
+}
+function renderAbsArtists(){
+  $('aArtists').innerHTML=PEOPLE.map(k=>{const a=ARTISTS[k];return `<button type="button" data-a="${k}" style="${state.aForm.artist===k?'border-color:'+a.color:''}"><span class="dot" style="background:${a.color}"></span>${a.name}</button>`}).join('');
+  $('aArtists').querySelectorAll('button').forEach(b=>b.onclick=()=>{state.aForm.artist=b.dataset.a;renderAbsArtists()});
+}
+function openAbs(id){
+  const e=id?(state.absences||[]).find(x=>x.id===id):null;const t=today();
+  state.aForm=e?{...e}:{id:uid(),artist:'thanos',date:monthOf(t)===state.month?t:state.month+'-01',note:'',makeup_date:'',makeup_note:''};
+  state.aForm.old=e||null;
+  $('aTitle').textContent=e?'Επεξεργασία απουσίας':'Νέα απουσία';
+  $('aD').value=state.aForm.date;$('aN').value=state.aForm.note||'';$('aMD').value=state.aForm.makeup_date||'';$('aMN').value=state.aForm.makeup_note||'';
+  $('aDel').hidden=!e;$('aDel').classList.remove('armed');$('aDel').textContent='Διαγραφή';$('aErr').textContent='';
+  renderAbsArtists();setAbsBusy(false);$('ovA').classList.add('open');
+}
+function closeAbs(){if(state.busy)return;$('ovA').classList.remove('open')}
+function setAbsBusy(b,msg){state.busy=b;['aSave','aCancel','aDel','aMClr'].forEach(id=>$(id).disabled=b);$('aSave').textContent=b&&msg?msg:'Αποθήκευση'}
+async function onAbsSave(){
+  const f=state.aForm,old=f.old;const date=$('aD').value,md=$('aMD').value;
+  if(!date){$('aErr').textContent='Επιλέξτε την ημερομηνία της απουσίας.';return}
+  const entry={id:f.id,artist:f.artist,date,note:$('aN').value.trim(),makeup_date:md||'',makeup_note:md?$('aMN').value.trim():'',
+    created:old?.created||new Date().toISOString().slice(0,19),updated:new Date().toISOString().slice(0,19)};
+  const who=ARTISTS[entry.artist].name;
+  const msg=!old?`Νέα απουσία: ${who} — ${date}`:(!old.makeup_date&&md?`Αναπλήρωση απουσίας: ${who} — ${date} → ${md}`:`Ενημέρωση απουσίας: ${who} — ${date}`);
+  try{
+    setAbsBusy(true,'Αποθήκευση…');
+    const d=await updateJSON(ABS_PATH,d=>{const es=((d&&d.entries)||[]).filter(x=>x.id!==entry.id);es.push(entry);es.sort((a,b)=>a.date.localeCompare(b.date));return {entries:es}},msg);
+    state.absences=d.entries;setAbsBusy(false);closeAbs();state.month=monthOf(date);render();
+    toast(old?'Η απουσία ενημερώθηκε':'Η απουσία καταχωρίστηκε');
+  }catch(e){setAbsBusy(false);$('aErr').textContent='Σφάλμα: '+e.message}
+}
+async function onAbsDelete(){
+  const b=$('aDel');if(!b.classList.contains('armed')){b.classList.add('armed');b.textContent='Επιβεβαίωση διαγραφής';return}
+  const old=state.aForm.old;
+  try{
+    setAbsBusy(true,'Διαγραφή…');
+    const d=await updateJSON(ABS_PATH,d=>({entries:((d&&d.entries)||[]).filter(x=>x.id!==old.id)}),`Διαγραφή απουσίας: ${ARTISTS[old.artist].name} — ${old.date}`);
+    state.absences=d.entries;setAbsBusy(false);closeAbs();render();toast('Η απουσία διαγράφηκε');
+  }catch(e){setAbsBusy(false);$('aErr').textContent='Σφάλμα: '+e.message}
+}
+
 /* ---------- Σύνδεση γεγονότων ---------- */
 $('camBtn').onclick=()=>$('fileCam').click();
 $('libBtn').onclick=()=>$('fileLib').click();
@@ -783,7 +895,10 @@ $('fMinus').onclick=()=>{state.form.firings=Math.max(1,state.form.firings-1);upd
 $('fPlus').onclick=()=>{state.form.firings=Math.min(6,state.form.firings+1);updLive()};
 $('saveBtn').onclick=onSave;$('delBtn').onclick=onDelete;$('cancelBtn').onclick=closeForm;
 $('ov').onclick=e=>{if(e.target.id==='ov')closeForm()};
-$('addBtn').onclick=()=>openForm(null);
+$('addBtn').onclick=()=>state.tab==='absences'?openAbs(null):openForm(null);
+$('aSave').onclick=onAbsSave;$('aDel').onclick=onAbsDelete;$('aCancel').onclick=closeAbs;
+$('ovA').onclick=e=>{if(e.target.id==='ovA')closeAbs()};
+$('aMClr').onclick=()=>{$('aMD').value='';$('aMN').value=''};
 $('refreshBtn').onclick=refreshAll;
 $('modeBadge').style.cursor='pointer';$('modeBadge').onclick=()=>setTab('settings');
 $('prevBtn').onclick=()=>{if(state.tab==='year')state.year=String(+state.year-1);else state.month=shiftMonth(state.month,-1);ensureView()};
