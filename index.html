@@ -134,6 +134,16 @@ ol.steps li{margin:4px 0}
 .abs .st{font-size:13px;font-weight:600}
 .abs .st.ok{color:#2f6b4a}.abs .st.no{color:#a3291b}
 .abs .calc{color:var(--muted);font-size:13px}
+.ps{padding:10px 0;border-top:1px solid var(--line)}
+.ps:first-of-type{border-top:0;padding-top:0}
+.ps-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.ps-h .name{font-weight:700;font-size:15.5px}
+.ps-c{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.pst{width:100%;border-collapse:collapse;margin-top:6px;font-size:13.5px;font-variant-numeric:tabular-nums}
+.pst th{font-size:11.5px;color:var(--muted);font-weight:600;text-align:left;padding:4px 6px 4px 0}
+.pst td{padding:6px 6px 6px 0;border-top:1px solid #f0e6da;vertical-align:top;width:50%}
+.pst td small{display:block;color:var(--muted);font-size:12px}
+.pst tbody tr{cursor:pointer}
 .sec{font-family:"Noto Serif",serif;font-size:16px;font-weight:600;margin:16px 0 8px}
 .mk{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px 12px 12px;margin-top:14px}
 .mk h3{font-family:"Noto Serif",serif;font-size:16px;font-weight:600;margin:10px 0 0}
@@ -819,6 +829,7 @@ async function onDelete(){
 }
 
 /* ---------- Απουσίες ---------- */
+const fmtS=d=>new Date(d+'T12:00').toLocaleDateString('el-GR',{weekday:'short',day:'numeric',month:'numeric',year:'2-digit'});
 const fmtD=d=>new Date(d+'T12:00').toLocaleDateString('el-GR',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
 const absSort=es=>es.slice().sort((a,b)=>PEOPLE.indexOf(a.artist)-PEOPLE.indexOf(b.artist)||a.date.localeCompare(b.date));
 function absItem(e){
@@ -836,15 +847,22 @@ function renderAbsences(m){
   const pending=absSort(all.filter(e=>!e.makeup_date&&monthOf(e.date)!==state.month));
   const yr=all.filter(e=>e.date.startsWith(y+'-'));
   const banner=canWrite()?'':`<div class="info">Λειτουργία προβολής. Για καταχώριση απουσιών, ορίστε το GitHub token στις <a href="#" id="toSet">Ρυθμίσεις</a>.</div>`;
-  m.innerHTML=banner+`<div class="card"><h2>Σύνοψη ${y}</h2>
-    ${PEOPLE.map(p=>{const a=ARTISTS[p];const g=yr.filter(e=>e.artist===p);const done=g.filter(e=>e.makeup_date).length;
-      return `<div class="row"><span class="name" style="color:${a.color}">${a.name}</span><span class="total">${g.length} ${g.length===1?'απουσία':'απουσίες'}</span>
-      <span class="detail">Αναπληρώθηκαν: ${done} · Εκκρεμούν: ${g.length-done?`<span class="owed">${g.length-done}</span>`:'<span class="clear">0</span>'}</span></div>`}).join('')}
+  m.innerHTML=banner+`<div class="card"><h2>Σύνοψη ${y} ανά καλλιτέχνη</h2>
+    ${PEOPLE.map(p=>{const a=ARTISTS[p];const g=yr.filter(e=>e.artist===p).sort((x,z)=>x.date.localeCompare(z.date));const done=g.filter(e=>e.makeup_date).length;
+      return `<div class="ps"><div class="ps-h"><span class="name" style="color:${a.color}">${a.name}</span>
+        <span class="ps-c">${g.length} ${g.length===1?'απουσία':'απουσίες'} · αναπλ. ${done} · εκκρεμούν ${g.length-done?`<span class="owed">${g.length-done}</span>`:'<span class="clear">0</span>'}</span></div>
+        ${g.length?`<table class="pst"><thead><tr><th>Απουσία</th><th>Αναπλήρωση</th></tr></thead><tbody>${g.map(e=>`<tr data-aid="${esc(e.id)}">
+          <td>${fmtS(e.date)}${e.note?`<small>${esc(e.note)}</small>`:''}</td>
+          <td>${e.makeup_date?`<span class="clear">✓ ${fmtS(e.makeup_date)}</span>${e.makeup_note?`<small>${esc(e.makeup_note)}</small>`:''}`:'<span class="owed">✗ Εκκρεμεί</span>'}</td></tr>`).join('')}</tbody></table>`
+        :'<p class="note" style="margin:4px 0 0">Καμία απουσία.</p>'}</div>`}).join('')}
+    <div class="btns"><button class="btn sm" id="absCopy" ${yr.length?'':'disabled'}>Αντιγραφή σύνοψης</button></div>
   </div>
   ${pending.length?`<div class="sec">Εκκρεμείς αναπληρώσεις άλλων μηνών (${pending.length})</div><div class="list">${pending.map(absItem).join('')}</div>`:''}
   <div class="sec">Απουσίες ${monthLabel(state.month)}</div>
   ${inMonth.length?`<div class="list">${inMonth.map(absItem).join('')}</div>`:`<div class="empty" style="margin-top:0">Δεν υπάρχουν απουσίες για ${monthLabel(state.month)}.${canWrite()?'<br>Πατήστε «+ Νέα απουσία».':''}</div>`}`;
-  m.querySelectorAll('.abs').forEach(b=>b.onclick=()=>{if(canWrite())openAbs(b.dataset.aid)});
+  m.querySelectorAll('.abs,.pst tr[data-aid]').forEach(b=>b.onclick=()=>{if(canWrite())openAbs(b.dataset.aid)});
+  $('absCopy').onclick=()=>copyText(`Απουσίες ${y}\n`+PEOPLE.map(p=>{const g=yr.filter(e=>e.artist===p).sort((x,z)=>x.date.localeCompare(z.date));
+    return `\n${ARTISTS[p].name} (${g.length})`+(g.length?'\n'+g.map(e=>`• ${fmtS(e.date)}${e.note?` (${e.note})`:''} → ${e.makeup_date?'αναπλήρωση '+fmtS(e.makeup_date)+(e.makeup_note?` (${e.makeup_note})`:''):'εκκρεμεί'}`).join('\n'):'\n• καμία απουσία')}).join('\n'),'Η σύνοψη αντιγράφηκε');
   if($('toSet'))$('toSet').onclick=e=>{e.preventDefault();setTab('settings')};
 }
 function renderAbsArtists(){
