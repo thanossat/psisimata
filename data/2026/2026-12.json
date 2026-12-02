@@ -57,7 +57,9 @@
       "cost_eur": 0.38,
       "photo": "photos/2026/12/20261202-thanos-mytz2gy4s.jpg",
       "note": "",
-      "paid": {},
+      "paid": {
+        "thanos": "2026-12-02"
+      },
       "created": "2026-12-02T19:29:21",
       "updated": "2026-12-02T19:29:21"
     }
