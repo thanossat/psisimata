@@ -29,7 +29,9 @@
       "cost_eur": 2.12,
       "photo": "photos/2026/12/20261201-iliana-iac5uuf2e.jpg",
       "note": "1ο",
-      "paid": {},
+      "paid": {
+        "iliana": "2026-12-02"
+      },
       "created": "2026-11-30T18:54:29",
       "updated": "2026-12-02T17:16:13"
     },
