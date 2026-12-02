@@ -17,21 +17,6 @@
       "updated": "2026-11-30T18:54:29"
     },
     {
-      "id": "rhfjvyrq8",
-      "date": "2026-12-01",
-      "artist": "thanos",
-      "title": "Κουτάκι 02",
-      "weight_g": 289.09,
-      "firings": 1,
-      "rate": 5,
-      "cost_eur": 1.45,
-      "photo": "photos/2026/12/20261201-thanos-16nz7cosy.jpg",
-      "note": "1ο",
-      "paid": {},
-      "created": "2026-11-30T19:41:21",
-      "updated": "2026-11-30T19:41:21"
-    },
-    {
       "id": "ns8sf1kxr",
       "date": "2026-12-01",
       "artist": "thanos",
@@ -45,6 +30,21 @@
       "paid": {},
       "created": "2026-11-30T18:17:15",
       "updated": "2026-12-02T17:15:55"
+    },
+    {
+      "id": "rhfjvyrq8",
+      "date": "2026-12-01",
+      "artist": "thanos",
+      "title": "Κουτάκι 02",
+      "weight_g": 289.09,
+      "firings": 2,
+      "rate": 5,
+      "cost_eur": 2.89,
+      "photo": "photos/2026/12/20261201-thanos-16nz7cosy.jpg",
+      "note": "1ο",
+      "paid": {},
+      "created": "2026-11-30T19:41:21",
+      "updated": "2026-12-02T17:16:02"
     }
   ]
 }
