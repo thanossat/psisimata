@@ -45,6 +45,21 @@
       "paid": {},
       "created": "2026-11-30T19:41:21",
       "updated": "2026-12-02T19:22:24"
+    },
+    {
+      "id": "4dyizh2jp",
+      "date": "2026-12-02",
+      "artist": "thanos",
+      "title": "Κουτακι",
+      "weight_g": 76.74,
+      "firings": 1,
+      "rate": 5,
+      "cost_eur": 0.38,
+      "photo": "photos/2026/12/20261202-thanos-mytz2gy4s.jpg",
+      "note": "",
+      "paid": {},
+      "created": "2026-12-02T19:29:21",
+      "updated": "2026-12-02T19:29:21"
     }
   ]
 }
