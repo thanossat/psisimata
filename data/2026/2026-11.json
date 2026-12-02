@@ -46,7 +46,9 @@
       "cost_eur": 5.08,
       "photo": "photos/2026/11/20261120-dimitris-hq9srx17l.jpg",
       "note": "",
-      "paid": {},
+      "paid": {
+        "dimitris": "2026-12-02"
+      },
       "created": "2026-11-23T16:03:52",
       "updated": "2026-11-28T14:10:31"
     },
