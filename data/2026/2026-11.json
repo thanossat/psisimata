@@ -56,7 +56,9 @@
       "cost_eur": 4.72,
       "photo": "photos/2026/11/20261120-thanos-fnw2u9043.jpg",
       "note": "",
-      "paid": {},
+      "paid": {
+        "thanos": "2026-12-02"
+      },
       "created": "2026-11-23T16:03:04",
       "updated": "2026-11-28T14:10:40"
     },
