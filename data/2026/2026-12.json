@@ -12,7 +12,9 @@
       "cost_eur": 1.45,
       "photo": "photos/2026/12/20261201-thanos-6ntpfgjbf.jpg",
       "note": "1ο",
-      "paid": {},
+      "paid": {
+        "thanos": "2026-12-02"
+      },
       "created": "2026-11-30T18:17:15",
       "updated": "2026-12-02T17:15:55"
     },
