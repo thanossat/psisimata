@@ -36,23 +36,6 @@
       }
     },
     {
-      "id": "4925sa8l0",
-      "date": "2026-11-20",
-      "artist": "dimitris",
-      "title": "9 πλακακια",
-      "weight_g": 1016,
-      "firings": 1,
-      "rate": 5,
-      "cost_eur": 5.08,
-      "photo": "photos/2026/11/20261120-dimitris-hq9srx17l.jpg",
-      "note": "",
-      "paid": {
-        "dimitris": "2026-12-02"
-      },
-      "created": "2026-11-23T16:03:52",
-      "updated": "2026-11-28T14:10:31"
-    },
-    {
       "id": "8hfjp50w1",
       "date": "2026-11-20",
       "artist": "thanos",
@@ -68,6 +51,23 @@
       },
       "created": "2026-11-23T16:03:04",
       "updated": "2026-11-28T14:10:40"
+    },
+    {
+      "id": "4925sa8l0",
+      "date": "2026-11-20",
+      "artist": "dimitris",
+      "title": "9 πλακακια",
+      "weight_g": 1016,
+      "firings": 1,
+      "rate": 5,
+      "cost_eur": 5.08,
+      "photo": "photos/2026/11/20261120-dimitris-hq9srx17l.jpg",
+      "note": "",
+      "paid": {
+        "dimitris": "2026-12-02"
+      },
+      "created": "2026-11-23T16:03:52",
+      "updated": "2026-12-03T19:48:58"
     },
     {
       "id": "kvhyk9wa8",
