@@ -83,6 +83,21 @@
       "paid": {},
       "created": "2026-12-17T06:57:13",
       "updated": "2026-12-17T06:57:13"
+    },
+    {
+      "id": "9ow77hwn6",
+      "date": "2026-12-16",
+      "artist": "dimitris",
+      "title": "Vazo 2",
+      "weight_g": 550,
+      "firings": 1,
+      "rate": 5,
+      "cost_eur": 2.75,
+      "photo": "photos/2026/12/20261216-dimitris-lv7ehv76q.jpg",
+      "note": "",
+      "paid": {},
+      "created": "2026-12-17T06:58:33",
+      "updated": "2026-12-17T06:58:33"
     }
   ]
 }
